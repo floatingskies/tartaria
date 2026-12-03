@@ -6,8 +6,8 @@ inputs:
     description: List of tags to push and sign
     required: true
   cosign-key:
-    description: Cosign private key
-    required: true
+    description: Cosign private key; when empty, images are signed keylessly with the workflow OIDC token
+    required: false
 
 runs:
   using: composite
@@ -48,7 +48,12 @@ runs:
       run: |
         IMAGE_FULL="${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}"
         for tag in ${{ inputs.tags }}; do
-          cosign sign -y --key env://COSIGN_PRIVATE_KEY "$IMAGE_FULL:$tag"
+          if [[ -n "${COSIGN_PRIVATE_KEY}" ]]; then
+            cosign sign -y --key env://COSIGN_PRIVATE_KEY "$IMAGE_FULL:$tag"
+          else
+            # forks have no signing key; sign keylessly against the workflow identity
+            cosign sign -y "$IMAGE_FULL:$tag"
+          fi
         done
       env:
         COSIGN_EXPERIMENTAL: false
