@@ -44,8 +44,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  preflight:
+    name: Check build preconditions
+    runs-on: ubuntu-26.04
+    outputs:
+      sealed: ${{ steps.check.outputs.sealed }}
+    steps:
+      - name: Check for Secure Boot signing material
+        id: check
+        env:
+          SECUREBOOT_CERT: ${{ secrets.SECUREBOOT_CERT }}
+          SECUREBOOT_KEY: ${{ secrets.SECUREBOOT_KEY }}
+        run: |
+          if [[ -n "$SECUREBOOT_CERT" && -n "$SECUREBOOT_KEY" ]]; then
+            echo "sealed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "sealed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Secure Boot key/cert secrets set, skipping sealed builds."
+          fi
+
   build_push_sealed:
     name: Build Tartaria (sealed) (unstable-${{ matrix.IMAGE_FLAVOR }})
+    needs: preflight
+    if: needs.preflight.outputs.sealed == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 120
     strategy:
@@ -167,6 +188,7 @@ jobs:
         with:
           tags: ${{ steps.prep.outputs.tags }}
           cosign-key: ${{ secrets.SIGNING_SECRET }}
+          cosign-password: ${{ secrets.COSIGN_PASSWORD }}
 
   build_push_nonsealed:
     name: Build Tartaria (nonsealed) (unstable-${{ matrix.IMAGE_FLAVOR }})
@@ -228,3 +250,4 @@ jobs:
         with:
           tags: ${{ steps.prep.outputs.tags }}
           cosign-key: ${{ secrets.SIGNING_SECRET }}
+          cosign-password: ${{ secrets.COSIGN_PASSWORD }}
