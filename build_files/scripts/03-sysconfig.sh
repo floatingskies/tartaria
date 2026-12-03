@@ -68,8 +68,10 @@ config_dsession() {
         cp -r /cherries/duxshell/* /usr/share/tartaria/cherries/
     fi
 
+    # copy the whole niri config dir so relative includes (noctalia.kdl, dms/*.kdl) resolve;
+    # a symlink to config.kdl alone makes niri look for them next to /etc/niri/config.kdl
     install -d /etc/niri/
-    ln -sT /usr/share/tartaria/cherries/dot_config/niri/config.kdl /etc/niri/config.kdl
+    cp -a /usr/share/tartaria/cherries/dot_config/niri/. /etc/niri/
     
     if [[ "$IMAGE_FLAVOR" == *maraska || "$IMAGE_FLAVOR" == *berbere ]]; then
         cp -r /usr/share/greeter-defaults/noctalia/config.toml /etc/greetd/

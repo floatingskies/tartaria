@@ -1,0 +1,3 @@
+// Dux Shell includes this fragment with a non-optional `include "dms/outputs.kdl"`,
+// but the cherries image does not ship it, which makes niri fail to parse the config.
+// Keep it present so the include resolves; add per-output blocks here if needed.
