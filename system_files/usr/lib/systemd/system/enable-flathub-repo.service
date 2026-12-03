@@ -1,11 +1,15 @@
 [Unit]
 Description=Setup flathub system repository
+Wants=network-online.target
+After=network-online.target
 Before=flatpak-system-helper.service
 
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/flatpak remote-add --if-not-exists flathub /usr/share/flatpak/remotes.d/flathub.flatpakrepo
 ExecStart=/usr/bin/flatpak override --filesystem=xdg-config/gtk-3.0 --filesystem=xdg-config/gtk-4.0 --filesystem=xdg-config/qt5ct --filesystem=xdg-config/qt6ct
+# home lives under /var/home, and flatpak only exposes $HOME unless the real path is granted
+ExecStart=/usr/bin/flatpak override --filesystem=/var/home
 ExecStart=/usr/bin/systemctl disable %n
 ExecStart=/usr/bin/systemctl mask %n
 RemainAfterExit=false

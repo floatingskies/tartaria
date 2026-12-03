@@ -8,7 +8,6 @@ enable enable-flathub-repo.service
 enable firewalld.service
 enable greetd.service
 enable home.mount
-enable install-flatpak-sysapps.service
 enable mnt.mount
 enable mok-enroll.service
 enable NetworkManager.service
