@@ -8,6 +8,9 @@ inputs:
   cosign-key:
     description: Cosign private key; when empty, images are signed keylessly with the workflow OIDC token
     required: false
+  cosign-password:
+    description: Passphrase for the cosign private key; unset when signing keylessly
+    required: false
 
 runs:
   using: composite
@@ -58,3 +61,4 @@ runs:
       env:
         COSIGN_EXPERIMENTAL: false
         COSIGN_PRIVATE_KEY: ${{ inputs.cosign-key }}
+        COSIGN_PASSWORD: ${{ inputs.cosign-password }}
