@@ -142,6 +142,7 @@ subsys_cmd() {
         --volume /usr/lib/subsystem/bin/synergy:/usr/local/bin/synergy:ro \
         --volume /usr/lib/subsystem/bin/subsys:/usr/local/bin/subsys:ro \
         --volume /run/user/"$(id -u)":/run/user/"$(id -u)":rslave \
+        --volume /var/home:/var/home:rslave \
         --volume "$HOME":"$HOME":rslave \
         --volume /:/run/host/:rslave \
         --volume /dev:/dev:rslave \
